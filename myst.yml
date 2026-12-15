@@ -31,10 +31,10 @@ project:
   toc:
     - file: index.md
 
-    - title: Lectures
+    - title: Theory
       children:
-        - file: introduction.md
-        - file: lecture_02.md
+        - file: all_atom_md.md
+        - file: coarse_grained_md.md
         - file: lecture_03.md
 
     - title: Exercises

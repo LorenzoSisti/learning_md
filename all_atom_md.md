@@ -1,16 +1,11 @@
 ---
-title: Classical molecular dynamics and all-atom simulations
+title: All-atom molecular dynamics
 exports:
    - format: pdf
 ---
 
-:::{note}
-These notes were adapted, simplified (and, sometimes, plainly taken) from the [Computational Biophysics notes](https://lorenzo-rovigatti.github.io/comp_bio_notes/)
-by Lorenzo Rovigatti.
-:::
-
 ```{tip}
-The main references for this part are @frenkel2023understanding, @vsulcintroduction (which can be downloaded [here](https://www.public.asu.edu/~psulc/myimages/chapter.pdf)), @schlick2010molecular and @leach2001molecular.
+The main references for this part are @frenkel2023understanding, @vsulcintroduction, @schlick2010molecular and @leach2001molecular.
 ```
 
 Quantum mechanics provides a rigorous framework for describing the behavior of molecules that explicitly includes the effect of the electrons. However, the calculations are very heavy and thus the evolution of a system can be followed for short times only. In addition, the computational complexity of simulating quantum systems often scales super-linearly with the size of the problem[^scaling]. This poses significant challenges when attempting to model large-scale many-body systems accurately and for long times.
