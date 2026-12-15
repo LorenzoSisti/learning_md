@@ -48,6 +48,7 @@ project:
     - title: Tutorials
       children:
         - file: tutorials/poly_alanine.md
+        - file: tutorials/trp_cage.md
         - file: tutorials/muty_glycosylase.md
 
 site:

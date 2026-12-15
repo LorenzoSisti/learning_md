@@ -6,7 +6,7 @@ These notes were adapted, simplified (and sometimes plainly taken) mainly from t
 
 ## Tutorials
 
-The [GROMACS tutorials](http://www.mdtutorials.com/gmx/) by [Justin Lemkul](https://scholar.google.com/citations?user=bxkkPjsAAAAJ&hl=en) are a classic for starting with MD simulation, and still one of the best resources to not only run the first simulations, but for getting confortable with the MD files (*.tpr, .mdp,.xtc*)
+The [GROMACS tutorials](http://www.mdtutorials.com/gmx/) by [Justin Lemkul](https://scholar.google.com/citations?user=bxkkPjsAAAAJ&hl=en) (particularly, the lysozyme tutorial) are a classic for starting with MD simulation, and still one of the best resources to not only run the first simulations, but for getting confortable with the MD files (*.tpr, .mdp,.xtc*)
 
 In the attempt of running some MD simulations even in ordinary laptops in a reasonable amount of time, I have taken from some MD practicals that I've had over the years and that are either faster to run, or (hopefully) more interesting and funnier to analyse. Particularly, there will be files from [Letizia Tavagnacco](https://scholar.google.com/citations?user=nnD1m7sAAAAJ&hl=en), from [Alessio Olivieri](https://scholar.google.com/citations?user=86VZGvYAAAAJ&hl=it), from [Marco D'Abramo](https://scholar.google.com/citations?user=w4Oxi7wAAAAJ&hl=it).
 
