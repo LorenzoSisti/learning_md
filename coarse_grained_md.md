@@ -1,5 +1,5 @@
 ---
-title: Coarse-grained molecular dynamics
+title: "Advanced Molecular Dynamics: Coarse Graining"
 exports:
    - format: pdf
 ---

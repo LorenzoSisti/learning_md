@@ -37,17 +37,18 @@ project:
       children:
         - file: proteins.md
         - file: all_atom_md.md
+        - file: observables.md
         - file: coarse_grained_md.md
         - file: enhanced_sampling.md
-
-    - title: Exercises
-      children:
-        - file: exercises/exercise_01.md
-        - file: exercises/exercise_02.md
 
     - title: Hands-on notebooks
       children:
         - file: notebooks/tutorial_01.ipynb
+
+    - title: Tutorials
+      children:
+        - file: tutorials/poly_alanine.md
+        - file: tutorials/muty_glycosylase.md
 
 site:
   title: "Master's Course Notes"

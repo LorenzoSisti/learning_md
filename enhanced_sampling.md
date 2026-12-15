@@ -1,5 +1,5 @@
 ---
-title: Enhanced sampling
+title: "Advanced Molecular Dynamics: Enhanced Sampling"
 math:
     '\Pc': '\mathcal{P}'
     '\Var': '\operatorname{Var}'

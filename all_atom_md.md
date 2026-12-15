@@ -1,5 +1,5 @@
 ---
-title: All-atom molecular dynamics
+title: "Molecular Dynamics: Algorithms"
 exports:
    - format: pdf
 ---
@@ -7,6 +7,8 @@ exports:
 ```{tip}
 The main references for this part are @frenkel2023understanding, @vsulcintroduction, @schlick2010molecular and @leach2001molecular.
 ```
+
+TODO: Why LINCS? Provide references w/ the notebook. 
 
 Quantum mechanics provides a rigorous framework for describing the behavior of molecules that explicitly includes the effect of the electrons. However, the calculations are very heavy and thus the evolution of a system can be followed for short times only. In addition, the computational complexity of simulating quantum systems often scales super-linearly with the size of the problem[^scaling]. This poses significant challenges when attempting to model large-scale many-body systems accurately and for long times.
 
