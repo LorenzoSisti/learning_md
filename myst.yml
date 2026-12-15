@@ -58,5 +58,5 @@ site:
   template: book-theme
   options:
     logo: figures/logo.png
-    logo_text: "Master's Course Notes"
+    logo_text: "Molecular Dynamics Notes"
     favicon: figures/logo.png
