@@ -48,6 +48,7 @@ project:
 
     - title: Tutorials
       children:
+        - file: tutorials/vmd_gromacs.md 
         - file: tutorials/poly_alanine.md
         - file: tutorials/trp_cage.md
         - file: tutorials/muty_glycosylase.md
@@ -55,3 +56,7 @@ project:
 site:
   title: "Master's Course Notes"
   template: book-theme
+  options:
+    logo: figures/logo.png
+    logo_text: "Master's Course Notes"
+    favicon: figures/logo.png
