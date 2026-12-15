@@ -1,0 +1,6 @@
+format: jb-book
+root: index
+chapters:
+    - file: all_atom_md.md
+    - file: coarse_grained_md.md
+    - file: lecture_03.md

@@ -2,16 +2,18 @@ version: 1
 
 project:
   id: ec787a00-5344-45fd-8476-f5183b2f8d54
-  title: "Master's Course Notes"
+  title: "Molecular Dynamics Notes"
   authors:
     - name: "Lorenzo Sisti"
+      email: l.sisti@fz-juelich.de
+
 
   bibliography:
     - bibliography.bib
 
   math:
     '\dofs': '\lbrace\vec{r}\rbrace'
-    '\angstrom': '\textup{\AA}'
+    '\angstrom': '\text{\AA}'
     '\matr': '\mathbf{#1}'
 
   abbreviations:
@@ -35,7 +37,7 @@ project:
       children:
         - file: all_atom_md.md
         - file: coarse_grained_md.md
-        - file: lecture_03.md
+        - file: enhanced_sampling.md
 
     - title: Exercises
       children:
