@@ -43,7 +43,8 @@ project:
 
     - title: Hands-on notebooks
       children:
-        - file: notebooks/tutorial_01.ipynb
+        - file: notebooks/MD.ipynb
+        - file: notebooks/enhanced_sampling.ipynb
 
     - title: Tutorials
       children:
