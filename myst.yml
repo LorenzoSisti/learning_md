@@ -1,0 +1,51 @@
+version: 1
+
+project:
+  id: ec787a00-5344-45fd-8476-f5183b2f8d54
+  title: "Master's Course Notes"
+  authors:
+    - name: "Lorenzo Sisti"
+
+  bibliography:
+    - bibliography.bib
+
+  math:
+    '\dofs': '\lbrace\vec{r}\rbrace'
+    '\angstrom': '\textup{\AA}'
+    '\matr': '\mathbf{#1}'
+
+  abbreviations:
+    MD: molecular dynamics
+    MC: Monte Carlo
+    FF: force field
+    LJ: Lennard-Jones
+    PBC: periodic boundary conditions
+    HPC: high-performance computing
+    PDF: probability distribution function
+    PMF: potential of mean force
+
+  numbering:
+    title: false
+    headings: true
+
+  toc:
+    - file: index.md
+
+    - title: Lectures
+      children:
+        - file: introduction.md
+        - file: lecture_02.md
+        - file: lecture_03.md
+
+    - title: Exercises
+      children:
+        - file: exercises/exercise_01.md
+        - file: exercises/exercise_02.md
+
+    - title: Hands-on notebooks
+      children:
+        - file: notebooks/tutorial_01.ipynb
+
+site:
+  title: "Master's Course Notes"
+  template: book-theme
