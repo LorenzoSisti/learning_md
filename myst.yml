@@ -35,6 +35,7 @@ project:
 
     - title: Theory
       children:
+        - file: proteins.md
         - file: all_atom_md.md
         - file: coarse_grained_md.md
         - file: enhanced_sampling.md
