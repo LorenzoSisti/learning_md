@@ -25,6 +25,7 @@ project:
     HPC: high-performance computing
     PDF: probability distribution function
     PMF: potential of mean force
+    IDP: intrinsically disordered protein
 
   numbering:
     title: false
@@ -52,6 +53,7 @@ project:
         - file: tutorials/poly_alanine.md
         - file: tutorials/trp_cage.md
         - file: tutorials/muty_glycosylase.md
+        - file: tutorials/parametrization.md
 
 site:
   title: "Master's Course Notes"
