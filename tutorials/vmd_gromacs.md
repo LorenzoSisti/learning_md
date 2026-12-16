@@ -1,5 +1,5 @@
 ---
-title: Getting GROMACS and VMD
+title: Getting GROMACS, VMD, Xmgrace
 exports:
    - format: pdf
 ---
