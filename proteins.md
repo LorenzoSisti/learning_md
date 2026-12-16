@@ -1,5 +1,6 @@
 ---
-title: Proteins
+title: "Proteins"
+short_title: "Proteins: an introduction"
 exports:
    - format: pdf
 ---
@@ -137,7 +138,7 @@ The planarity of the peptide bond means that amino acids can take two distinct c
 The trans conformation is energetically favorable and typically found in the vast majority of peptide bonds in proteins, while the cis conformation can be found in certain regions of proteins, especially involving the amino acid proline, whose unique cyclic structure partially stabilises the cis conformation.
 
 (sec:molecular_vibrations)=
-# Molecular vibrations
+## Molecular vibrations
 
 The length of chemical (covalent) bonds is of the order of an angstrom, with $C-H$, $O-H$ and $N-H$ being almost exactly $1 \,\angstrom$, $C-C$ being $\approx 1.5 \,\angstrom$, and $C=O$ and the peptide bond $C-N$ being in between ($\approx 1.3\, \angstrom$).
 

@@ -37,6 +37,7 @@ project:
     - title: Theory
       children:
         - file: proteins.md
+        - file: folding_misfolding.md
         - file: all_atom_md.md
         - file: observables.md
         - file: coarse_grained_md.md
