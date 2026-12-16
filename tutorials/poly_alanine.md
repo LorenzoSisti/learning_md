@@ -8,6 +8,10 @@ exports:
 This tutorial is adapted from a tutorial by Letizia Tavagnacco (CNR-ISC, Department of Physics, Sapienza University of Rome). Its structure follows Justin Lemkul's [lysozyme tutorial](http://www.mdtutorials.com/gmx/lysozyme/01_pdb2gmx.html).
 :::
 
+:::{warning}TODO
+Add all the figures.
+:::
+
 This example will guide you through the process of setting up a simulation system containing a poly-alanine $\alpha$-helix in a box of water. Each step will contain an explanation of input and output, using typical settings for general use.
 
 A typical molecular dynamics (MD) simulation follows the same sequence of steps:
@@ -84,7 +88,7 @@ The force field will contain the information that will be written to the topolog
 The `-ignh` flag tells `pdb2gmx` to ignore the H atoms in the PDB file. Otherwise, if H atoms are present, they must be named exactly as the GROMACS force fields expect them to be.
 
 :::{warning}
-`pdb2gmx` is not magic: it cannot generate topologies for arbitrary molecules, only for the residues defined by the force field.
+`pdb2gmx` is not magic: it cannot generate topologies for arbitrary molecules, only for the residues defined by the force field. We will see how to generate topologies for non-standard residues that are not$
 :::
 
 You have now generated three new files: `ALA10_proc.gro`, `topol.top` and `posre.itp`.

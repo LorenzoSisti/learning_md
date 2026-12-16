@@ -300,7 +300,9 @@ The time taken to run 10000 MD steps of LJ systems with $\rho \sigma^3 = 0.1$ an
 (sec:ewald)=
 ### Long-range interactions
 
-In molecular simulations, long-range interactions refer to forces that decay slowly with distance. As for the LJ potential, let's just assume that **electrostatic interactions** are long-range. Here, the take-home message should be that electrostatic contrinutions cannot be simply truncated in MD. The mathematical formalism is unnecessary and, to be honest, quite unpleasant. a very common methods for handling electrostatic interactions is based on **Ewald sums**.
+In molecular simulations, long-range interactions refer to forces that decay slowly with distance. As for the LJ potential, let's just assume that electrostatic interactions are long range[^long_range]. Here, the take-home message should be that electrostatic contrinutions cannot be simply truncated. Any mathematical formalism will here be left out as it is unnecessary and, to be honest, quite unpleasant. A very common methods for handling electrostatic interactions is based on **Ewald sums**. In this method, the long-range interaction is divided into two parts: a short-range contribution, and a long-range contribution. The short-range contribution is calculated in real space, whereas the long-range contribution is calculated using a Fourier transform. The Ewald method gives the exact result for the electrostatic energy of a periodic system consisting of an infinitely replicated neutral box of charged particles.
+
+[^long_range]:They in fact slow down as 1/r.
 
 # Other ensembles
 
@@ -390,7 +392,7 @@ The chained Nosé-Hoover thermostat is the most common thermostat used in all-at
 
 [^why_not_andersen]: provided that the dynamics is of interest; otherwise, you can rely on the good old Andersen thermostat.
 
-### Bussi-Donadio-Parrinello
+### Bussi-Donadio-Parrinello: v-rescale
 
 We know from the equipartition theorem, Eq. [](#eq:equipartition), that the instantaneous temperature $T(t)$ is related to the kinetic energy of the system, $K(t)$, through:
 
@@ -553,7 +555,7 @@ $$
 
 with $\vec F_{ij}$ the force on $i$ due to $j$. For pair forces directed along $\vec r_{ij}$ the tensor is symmetric, and its trace gives back the instantaneous virial pressure, $\frac{1}{3}\text{Tr}\,\hat\Pi(t) = P(t)$.
 
-### Stochastic cell rescaling
+### Stochastic cell rescaling: c-rescale
 
 The barostats presented so far are based on an extended Lagrangian, which means that the volume (or the box matrix) has an inertia, controlled by the "piston mass" $W$. As a consequence, if the system starts far from equilibrium (which is almost always the case at the beginning of a simulation), the volume can display large and slowly decaying oscillations, which in the worst cases can make the simulation crash. For this reason it has long been common practice to equilibrate a system with the Berendsen barostat, which is very robust, and then switch to Parrinello-Rahman or MTTK for production runs. The stochastic cell rescaling barostat, introduced in [](doi:10.1063/5.0020514), removes the need for this two-step procedure. It is the barostat analogue of the Bussi-Donadio-Parrinello thermostat, and indeed it is built following the very same logic.
 
