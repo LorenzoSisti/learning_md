@@ -5,12 +5,12 @@ exports:
 ---
 
 ```{tip}
-The main references for this part are @frenkel2023understanding, @vsulcintroduction, @schlick2010molecular and @leach2001molecular.
+The main references for this part are @frenkel2023understanding, @vsulcintroduction, @schlick2010molecular and @leach2001molecular. For understanding the philosophy of molecular dynamics, it may be useful to think of it as a **computer experiment**. We will see that our objective is often to set up the system parameters as we would do if we were running an experiment in the lab. As computers do not take anything for granted, we will need to specify atmospheric pressure, room temperature etc... It is worth noticing that MD is most seful when used in combination with experimental data, in order to confirm (and, possibly, extend at an atomic level) experimentally-derived behaviors.
 ```
 
 TODO: Why LINCS? Provide references w/ the notebook. 
 
-Quantum mechanics provides a rigorous framework for describing the behavior of molecules that explicitly includes the effect of the electrons. However, the calculations are very heavy and thus the evolution of a system can be followed for short times only. In addition, the computational complexity of simulating quantum systems often scales super-linearly with the size of the problem[^scaling]. This poses significant challenges when attempting to model large-scale many-body systems accurately and for long times.
+Molecular dynamics is a computational chemistry technique that simulates the motion of the individual atoms in atomic or molecular systems. A complete description of the motion of a system of particles can be obtained from quantum-mechanical methods. Quantum mechanics provides a rigorous framework for describing the behavior of molecules that explicitly includes the effect of the electrons. However, the calculations are very heavy and thus the evolution of a system can be followed for short times only. In addition, the computational complexity of simulating quantum systems often scales super-linearly with the size of the problem[^scaling]. This poses significant challenges when attempting to model large-scale many-body systems accurately and for long times.
 
 One of the fundamental distinctions between quantum and classical approaches lies in the treatment of electron contributions. In quantum calculations, the interactions and motions of electrons are computed explicitly, for instance with DFT methods, as discussed in the previous Chapter. This level of detail enables precise predictions of electronic structure and properties but comes at a high computational cost, particularly as the number of electrons and/or atoms increases.
 
@@ -32,7 +32,7 @@ Some of the algorithms presented in this section have been implemented in this [
 
 # Molecular dynamics
 
-In a molecular dynamics simulation, the atoms, or particles, follow Newton's equations of motions. As a result, the dynamics happens on a hypersurface defined by $E = \text{const}$, where $E$ is the energy of the system. In practice, the equations of motions are solved iteratively by discretising time: the quantities of interest (position $r$, velocity $v$ and force $F$) at time $t$ are used to obtain those at time $t + \Delta t$, where $\Delta t$ is the integration *time step*. The flow of a simple MD program is:
+The idea at the basis of the simulation is simple: take a system that you want to simulate (*e.g.* a protein), put it in the best environment for your purposes (*e.g.* a box of water and ions) at the right temperature and pressure (as you would have in a proper lab experiment), tell it how to behave physically (this is done with the *force field*) and let it behave for some time. At the end of the simulation, you can then compute some quantities of interest. In a molecular dynamics simulation, the atoms, or particles, follow Newton's equations of motions. As a result, the energy of the system $E$ is conserved. In practice, the equations of motions are solved iteratively by discretising time: the quantities of interest (position $r$, velocity $v$ and force $F$) at time $t$ are used to obtain those at time $t + \Delta t$, where $\Delta t$ is the integration *time step*. The flow of a simple MD program is:
 
 1. The simulation parameters (*e.g.* temperature, density, time step) are read and initialised.
 2. The initial configuration (*i.e.* the initial positions and velocities) is read or generated.
@@ -41,38 +41,19 @@ In a molecular dynamics simulation, the atoms, or particles, follow Newton's equ
    2. The positions and velocities are updated according to Newton's equations.
 4. The simulation stops when some condition is met (*e.g.* number of steps run).
 
-The following snippet shows a pseudo-code implementation of the foregoing algorithm:
-
-:::{code} pseudocode
-:label: code:MD_simple
-:caption: Pseudo-code for a simple molecular dynamics code.
-
-CALL initialise_parameters()
-CALL initialise_system()
-
-WHILE t is smaller than t_max
-   CALL compute_force()
-   CALL integrate()
-   t += delta_t
-   CALL sample_observables()
-:::
-
 :::{important}
 Nowadays there are sophisticated codes that can be used, in principle, to run MD simulations with no knowledge of any of the algorithms employed. This is **very** dangerous, as it is very easy to produce wrongs results that appear correct if one does not know what they are doing. Therefore, I urge you to try to understand how (and why) these algorithms work.
 :::
+
+**TODO** An introduction to the limitations. Let's now dive into the various steps of the MD simulation. How to practically implement each of these steps will be shown in the [tutorial](./tutorials).
 
 ## Initialisation
 
 Initialising a simulation is a trivial task when simulating simple systems, *e.g.* gases, most liquids and even many solids, but can become extremely difficult for highly heterogeneous systems interacting through complicated, and possibly steep, interactions. Biomacromolecules modelled at the all-atom level are definitely within this class of systems.
 
-In general, the initial configuration should be such that there is no sensible overlap between the system's constituents (atoms, molecules, particles, *etc.*), in order to avoid large initial forces that could lead to numerical instabilities that could lead to crashes or, which is worse, unphysical behaviour, such as two chains crossing each other. For simple systems this can be done in several ways:
+In general, the initial configuration should be such that there is no sensible overlap between the system's constituents (atoms, molecules, particles, *etc.*), in order to avoid large initial forces that could lead to numerical instabilities that could lead to crashes or, which is worse, unphysical behaviour, such as two chains crossing each other. For complicated systems, the generation of the initial configuration is often done in steps. In some cases, and I will show some examples, it is also common to run short-ish simulations where the dynamics is constrained (*e.g.* some degrees of freedom such as bond lengths or angles are kept fixed) and the energy is minimised to remove (part of) the initial stress.
 
-* Particle coordinates are chosen randomly one after the other, ensuring that the distance between the new particle and any other particle is larger than a given threhsold. This works great as long as the density is not too high.
-* Particles are placed on a lattice, making it possible to generate highly dense systems.
-
-For more complicated systems, the generation of the initial configuration is often done in steps. In some cases, and I will show some examples, it is also common to run short-ish simulations where the dynamics is constrained (*e.g.* some degrees of freedom such as bond lengths or angles are kept fixed) and the energy is minimised to remove (part of) the initial stress.
-
-In the case of highly heterogeneous systems, it is very common to use external tools to build part of (or the whole) system. Take for instance the simulation of protein-membrane systems (*e.g.* [](#fig:GPCR)), where one has to build a membrane with a given composition and density, embed one or more proteins, add ions and solvate the system.
+In the case of highly heterogeneous systems, it is very common to use external tools to build part of (or the whole) system. Take for instance the simulation of protein-membrane systems (*e.g.* [](#fig:GPCR)), where one has to build a membrane with a given composition and density, embed one or more proteins, add ions and solvate the system. Among these, CHARMM-GUI is definitely one of the most relevant. For most protein system, however, canonical MD softwares such as GROMACS are more than sufficient.
 
 What about velocities (or, in general, momenta)? Here initialisation is more straightforward, but there are some subtleties that can lead to errors later on if one is not careful. First of all, recall that, in a system in thermal equilibrium,
 
@@ -102,13 +83,9 @@ However, since the initial configuration is most likely *not* an equilibrium con
 
 [^only_velocities]: here I assume that we are dealing with point-like objects.
 
-## Reduced units
-
-In molecular simulations, reduced units are employed to simplify calculations by scaling physical quantities relative to characteristic properties of the system, such as particle size or interaction strength. This approach not only makes the equations dimensionless and more general, but it also prevents the numerical instability that can arise from dealing with values that are extremely small or large, which can occur when using standard physical units (*e.g.* SI units). For example, distances are often scaled by the size of the particles, *e.g.* the particle diameter $\sigma$, energies by a characteristic interaction energy, *e.g.* the well depth of the attraction $\epsilon$, and masses by the particle mass, $m$. Any other unit is then expressed as a combination of these basic quantities; for instance, given $\sigma$, $\epsilon$, and $m$, time is in units of $\sigma \sqrt{m / \epsilon}$, and pressure is in units of $\epsilon / \sigma^3$. This allows quantities like temperature to be expressed as $T^* = \frac{k_B T}{\epsilon}$, reducing the need to handle numbers with extreme magnitude, which can hinder numerical stability and therefore lead to inaccuracies in the simulation. As an alternative, it is also possible to use the characteristic constants directly as units of measurements. For instance, a distance may be written as $L = 10 \, \sigma$, or an energy as $U = 0.1 \, \epsilon$.
-
 ## The force calculation
 
-This is the most time-consuming part of an MD simulation. It consists of evaluating the force (and, for rigid bodies, the torque) acting on each individual particle. Since, in principle, every particle can interact with every other particle, for a system of $N$ objects the number of interacting contributions will be equal to the number of pairs, $N (N - 1) / 2$. Therefore, the time required to evaluate all forces scales as $\mathcal{O}(N^2)$. Although, as we will see later, there are methods that can bring this complexity down to $\mathcal{O}(N)$, here I present the simplest case.
+This is the most time-consuming part of an MD simulation. In an MD simulation, most of the computing time is spent evaluating the non-bonded interactions. Indeed, while the cost of computing the bonded interactions scales linearly with the number $N$ of atoms in the system, the cost of computing the interactions between non-bonded atoms scales as $N^2$. It follows that both the length of a simulation and the size of the system that can be simulated depend on how quickly these interactions are computed. There are several ways to speed up the calculation of long-range interactions.
 
 Consider, for simplicity, a system made of $N$ like atoms interacting through the Lennard-Jones potential modelling [Van der Walls forces](#sec:van-der-waals). The atom-atom interaction depends only on the inter-atomic distance $r$, and reads
 
@@ -125,17 +102,11 @@ $$
 (sec:cut-off)=
 ### Interaction cut-off
 
-:::{important} The range of the interaction
-A "short-range potential" is a definition that applies to all those potentials that can be truncated at a certain distance $r_c$ (called *cut-off distance*), and whose tail contribution (*i.e.* the contribution for $r > r_c$) is finite. This can happen either because $V(r > r_c) = 0$, or because the potential decays to zero quickly enough. Indeed, the tail correction can be estimated by considering the continuous limit, *viz.*
-
-$$
-U_\text{tail} \approx \frac{N\rho}{2} \int_{r_c}^\infty V(r) d \vec{r},
-$$ (eq:U_tail)
-
-where $\rho$ is the number density of the system, and $d\vec{r} = 4 \pi r^2 dr$ in 3D and $d\vec{r} = 2 \pi r dr$ in 2D. In order to yield a finite value, the integrand in Eq. [](#eq:U_tail) should decay faster than $r^{-1}$. If $V(r)$ decays at large distances as $\sim r^{-\alpha}$, the convergence condition becomes $\alpha > d$, where $d$ is the dimensionality.
+:::{important}
+Here, the take-home message should be the reason for truncating long-range non-bonded interactions. Despite being theoretically relevant for understanding the consequences of certain simplifications, the discussion on the discontinuity and smoothing can be easily skipped. 
 :::
 
-Given the definition above, the LJ potential is short ranged[^long-range_interactions]. As a result, the total potential energy of a particle is dominated by the contributions of those particles that are closer than some cut-off distance $r_c$. Therefore, in order to save some computing time, it is common to truncate the interaction at $r_c$, so that the potential reads
+The simplest procedure to speed up computations is to apply the so-called *cutoff range* to non-bonded interactions. To avoid unnecessary complications, let's accept the fact that the LJ potential is short ranged[^long-range_interactions]. As a result, the total potential energy of a particle is dominated by the contributions of those particles that are closer than some cut-off distance $r_c$. Therefore, in order to save some computing time, it is common to truncate the interaction at $r_c$, so that the potential reads
 
 $$
 \begin{aligned}
@@ -174,10 +145,6 @@ $$
 
 This is especially important in constant-energy MD simulations (*i.e.* simulations in the NVE ensemble), since the discontinuity of the truncated (but not shifted) potential would greatly deteriorate the energy conservation. In this case the pressure tail correction remains the same, while the energy requires an additional correction on top of Eq. [](#eq:U_tail_LJ), which accounts for the average number of particles that are closer than $r_c$ from a given particle, multiplied by $\frac{1}{2} V(r_c)$.
 
-:::{warning} TODO
-Add part about smoothing
-:::
-
 [^long-range_interactions]: But Coulomb and dipolar interactions are not, and has to be treated differently, as we will see later on.
 [^true_pressure]: Check @frenkel2023understanding if you want an expression for the latter.
 
@@ -185,24 +152,13 @@ Add part about smoothing
 
 The number of particles in a modern-day simulation ranges from hundreds to millions, thus being very far from the thermodynamic limit. Therefore, it is not surprising that finite-size effects are always present (at least to some extent). In particular, the smaller the system, the larger boundary effects are: since in 3D the volume scales as $N^3$ and the surface as $N^2$, the fraction of particles that are on the surface scales as $N^{-1/3}$, which is a rather slowly decreasing function of $N$. For instance, if $N = 1000$, in a cubic box of volume $V = L^3$ about half of the particles are on the surface. One would have to simulate $\approx 10^6$ particles to see this fraction decrease below $10\%$!
 
-Those pesky boundary effects can be decreased by using periodic boundary conditions (PBCs): we get rid of the surface by considering the volume containing the system, which is often but not always a cubic box, one cell of an infinite periodic lattice made of identical cells. Then, each particle $i$ iteracts with any other particle: not only with those in the original cell, but also with their "images", including its own images, contained in all the other cells. For instance, the total energy of a (pairwise interacting) cubic system of side length $L$ simulated with PBCs would be
+Those pesky boundary effects can be decreased by using periodic boundary conditions (PBCs): we get rid of the surface by considering the volume containing the system, which is often but not always a cubic box, one cell of an infinite periodic lattice made of identical cells. Then, each particle $i$ iteracts with any other particle: not only with those in the original cell, but also with their "images", including its own images, contained in all the other cells.
 
-$$
-U_\text{tot} = \frac{1}{2} \sum_{i,j,\vec{n}}^{\prime} V(|\vec{r}_{ij} + \vec{n}L|),
-$$ (eq:PBC_sum)
+:::{important}
+To avoid artefacts, an atom $i$ in the box must never interact simultaneously with an atom $j$ and with its periodic image $j'$. Therefore, the shortest side of the box must be longer than twice the cutoff radius.
+:::
 
-where $\vec r_{ij}$ is the distance between particles $i$ and $j$, $\vec{n}$ is a vector of three integer numbers $\in [-\infty, +\infty]$, and the prime over the sum indicates that the $i = j$ term should be excluded if $\vec n = (0, 0, 0)$. How do we handle such an infinite sum in a simulation? Keeping the focus on short-range interactions, it is clear that all terms with $|\vec{r}_{ij} + \vec{n}L| > r_c$ vanish, leaving only a finite number of non-zero interactions. In practice, Eq. [](#eq:PBC_sum) is evaluated by making sure that $r_c < L / 2$, so that each particle can interact **at most** with a single periodic image of another particle. Then, given any two particles $i$ and $j$, the vector distance $\vec r_{ij} = (x_{ij}, y_{ij}, z_{ij})$ between the closest pair of images is
-
-$$
-\begin{aligned}
-x_{ij} & = x_j - x_i - \text{round}\left(\frac{x_j - x_i}{L_x}\right) L_x\\
-y_{ij} & = y_j - y_i - \text{round}\left(\frac{y_j - y_i}{L_y}\right) L_y\\
-z_{ij} & = z_j - z_i - \text{round}\left(\frac{z_j - z_i}{L_z}\right) L_z,
-\label{eq:minimum_image}
-\end{aligned}
-$$
-
-where, for the sake of completeness, I'm considering a non-cubic box of side lengths $L_x$, $L_y$ and $L_z$, and $\text{round}(\cdot)$ is the function that rounds its argument to its closest integer. [](#fig:PBC) shows a 2D schematic of periodic-boundary conditions and of the minimum-image construction.
+[](#fig:PBC) shows a 2D schematic of periodic-boundary conditions and of the minimum-image construction.
 
 ```{figure} figures/PBC.png
 :name: fig:PBC
@@ -216,7 +172,7 @@ The total force acting on a particle $i$ can now be computed by summing up the c
 
 The use of periodic boundary conditions gets rid of surface effects altogether, and more generally can greatly limit finite-size effects, even for small numbers of particles. However there are some important things that should always be kept in mind when using PBCs (which is by far the most common form of boundary conditions employed in molecular simulations):
 
-1. If the system under study exhibit correlations that are of the same order of or exceed the box size, the system will "feel itself" through the PBCs, leading to spurious non-linear effects.
+1. If the system under study exhibit correlations that are of the same order of or exceed the box size, the system will "feel itself" through the PBCs, leading to spurious non-linear effects. Watch out for any artifacts!
 2. Only wavelengths compatible with the box size are allowed. This is true for any observable, and applies to a wide range of phenomena. For instance
    * If one wishes to simulate equilibrium crystals, the shape of the box and the length of its sides should be compatible with the lattice's unit cell.
    * Fluctuations with wavelengths longer than the box size are suppressed. This makes it hard to study critical phenomena, which have diverging correlation lengths.
@@ -286,24 +242,6 @@ This velocity update equation accounts for the change in acceleration over the t
 3. Calculate the force (and therefore the acceleration) using the new position, $x(t + \Delta t) \to a(t + \Delta t) = F(t + \Delta t) / m$.
 4. Update the velocity, second step, $v(t + \Delta t) = v(t + \Delta t / 2) + \frac{1}{2} a(t + \Delta t)\Delta t = v(t) + \frac{1}{2} \left[ a(t) + a(t + \Delta t) \right] \Delta t$ (*e.g.* Eq. [](#eq:velocity_verlet_v)).
 
-An MD implementation based on [](#code:MD_simple) that implements a Velocity Verlet algorithm is
-
-:::{code} pseudocode
-:label: code:MD_velocity_verlet
-:caption: Pseudo-code for an MD code implementing the Velocity Verlet algorithm.
-
-CALL initialise_parameters()
-CALL initialise_system()
-
-WHILE t is smaller than t_max
-   CALL integrate_first_step()
-   CALL compute_force()
-   CALL integrate_second_step()
-   
-   t += delta_t
-   CALL sample_observables()
-:::
-
 ## Energy conservation
 
 The Velocity Verlet algorithm is [*symplectic*](https://en.wikipedia.org/wiki/Symplectic_integrator), which means that it conserves the energy (*i.e.* the value of the Hamiltonian)[^symplectic]. This is not a common property, as most schemes (such as the explicit Euler scheme or the famous Runge-Kutta method) are not symplectic, and therefore generate trajectories that do not live on the $H = \text{const}$ hypersurface. Since this is where the dynamics of systems evolving through Newton's equations move, MD integrators should always be symplectic. If this is the case, the resulting molecular dynamics simulations will conserve the total energy, which is a constant of motion. In turn, this means that MD simulations sample the microcanonical ensemble (as long as the system is ergodic, so that time and ensemble averages are equivalent).
@@ -320,153 +258,6 @@ Since we are discretising the equations, there are two caveats associated to the
 
 The extent of the fluctuations of the total energy, $\delta U$, for a Lennard-Jones system simulated at $k_B T / \epsilon = 1.5$ and $\rho \sigma^3 = 0.36$ as a function of the time step $\Delta t$. The line is a quadratic fit. **Nota Bene:** this scaling requires that truncation errors are small, which is why I had to use a rather large cut-off, $r_c = 3.5$.
 ```
-
-## Some observables
-
-Since, in principle, we have access to the whole phase space, in MD simulations we can compute averages of any (classical) observable. Here I present a short list of some useful (and common) quantities.
-
-(sec:compute_pressure)=
-### Pressure
-
-:::{tip}
-The main source for this part is @allen2017computer.
-:::
-
-In the canonical ensemble, for any observable $A$ and generalised coordinate or momentum $h_k$, integrating by parts (and assuming reasonable boundary conditions) one finds
-
-$$
-\begin{aligned}
-\left\langle \frac{\partial A}{\partial h_k} \right\rangle &= \frac{1}{Q} \int \frac{\partial A}{\partial h_k} \exp(-\beta H) d\lbrace h_i \rbrace = \frac{1}{Q} \int \beta A \frac{\partial H}{\partial h_k} \exp(-\beta H) d\lbrace h_i \rbrace\\
-&= \beta \left\langle A \frac{\partial H}{\partial h_k} \right\rangle,
-\end{aligned}
-$$
-
-which translates to the following generalised equipartition relation:
-
-$$
-\left\langle h_k \frac{\partial H}{\partial h_k} \right\rangle = k_B T.
-$$ (eq:generalised_equipartition)
-
-If we plug in a generalised momentum and sum over all momenta, Eq. [](#eq:generalised_equipartition) yields the usual equipartition principle:
-
-$$
-\left\langle \sum_{i=1}^N \frac{|\vec{p}_i|^2}{m_i} \right\rangle = 3 N k_B T.
-$$
-
-By contrast, if we choose to use Cartesian coordinates as generalised coordinates in Eq. [](#eq:generalised_equipartition) and recall that the derivative of the Hamiltonian with respect to a particle coordinate is minus the total force acting on the particle along that coordinate, we find
-
-$$
-\left\langle \sum_{i=1}^N \vec{r}_i \cdot \vec{F}_i^{\rm tot} \right\rangle = -3 N k_B T,
-$$
-
-where $\vec{r}_i$ is the position of particle $i$. Note that here $\vec{F}_i^{\rm tot}$ is the sum of inter-molecular interactions, $\vec{F}_i^{\rm int}$, and external forces, $\vec{F}_i^{\rm ext}$. If the latter consist only of the forces exerted by the container walls (which keeps the system in a volume $V$ under a pressure $P$), we have
-
-$$
-\frac{1}{3} \left\langle \sum_{i=1}^N \vec{r}_i \cdot \vec{F}_i^{\rm ext} \right\rangle = -PV.
-$$
-
-Since $\vec{F}_i^{\rm tot} = \vec{F}_i^{\rm int} + \vec{F}_i^{\rm ext}$, we find
-
-$$
-P = \frac{N k_B T}{V} + \frac{1}{3V} \left\langle \sum_{i=1}^N \vec{F}_i^{\rm int} \cdot \vec{r}_i \right\rangle \equiv \langle P_{\rm inst} \rangle,
-$$ (eq:pressure)
-
-where I have defined the instantaneous pressure $P_{\rm inst}$. The second term in Eq. [](#eq:pressure) represents the contribution from interparticle forces, where $\vec{F}_i^{\rm int}$ is the force on particle $i$ due to all other particles. Applying Eq. [](#eq:pressure) makes it possible to evaluate the pressure in computer simulations.
-
-### Radial distribution function
-
-The simplest, and most straightforward, piece of structural information that can be extracted from simulation output is encoded in the pair correlation function, also known as the radial distribution function, $g(r)$.
-
-Let us start by defining a function $n(r)$ such that $n(r)dr$ represents the number of particles found between $r$ and $r+dr$, assuming the origin is placed at a random particle. With this definition, the total number of particles contained within a sphere of radius $R$ centered on a random particle is:
-
-$$
-N(R) = \int_0^R n(r)dr.
-$$
-
-For an ideal gas, $n(r) = 4\pi r^2 \rho$, where $\rho$ is the number density $(N-1)/V$.
-
-The function $g(r)$ is defined as:
-
-$$
-g(r) \equiv \frac{n(r)}{4\pi r^2 \rho},
-$$
-
-and it indicates how much denser the system is at a distance $r$ compared to an ideal gas. The function $g(r)$ is always positive and, for large values of $r$, $g(r) \to 1$. The $g(r)$ is a central observable in molecular simulations, as it can be used to estimate many other quantities (see *e.g.* @hansen2013theory).
-
-```{figure} figures/rdf.png
-:name: fig:rdf
-:align: center
-:width: 550px
-
-The radial distribution function of a Lennard-Jones fluid at $k_B T / \epsilon = 0.71$ and $\rho \sigma^3 = 0.844$. Superimposed on the plot is a cartoon that shows the interpretation of the features of the $g(r)$, highlighting the first and second shells around the central particle (coloured in red). Adapted from [Wikipedia](https://en.wikipedia.org/wiki/Radial_distribution_function).
-```
-
-[](#fig:rdf) shows a typical shape of $g(r)$, together with a 2D cartoon that gives an idea of how the structural features of the system determine the resulting radial distribution function. Near the origin, $g(r) = 0$ due to the excluded volume. This is always observed in simple liquids and, more generally, in systems with short-range repulsions (such as atom-based systems). For soft (or ultrasoft) potentials, which are typically effective, $g(r)$ may not be zero even at the origin.
-
-[](#fig:rdf) also conveys a second message: the packing of objects with excluded volume inevitably generates oscillations in the $g(r)$ function, with a periodicity determined by the diameter of the particles themselves.
-
-```{figure} figures/rdf_water.png
-:name: fig:rdf_water
-:align: center
-:width: 400px
-
-The (a) $O-O$ and (b) $O-H$ radial distribution functions of SPC/E liquid water at $-10^\circ$ C. Taken from [](doi:10.1063/1.465158
-).
-```
-
-In a system composed by atoms (or particles) of different types, it is possible to define radial distribution functions between pairs of atom types. For instance, when simulating water it is common to define $g_{OO}(r)$, $g_{HH}(r)$, and $g_{HO}(r)$, which provide information on the oxygen-oxygen, hydrogen-hydrogen and hydrogen-oxygen pair correlations, respectively. See [](#fig:rdf_water) for an example.
-
-### Mean-squared displacement
-
-The mean squared displacement (MSD) quantifies the extent of particle diffusion within a system over time. It provides insights into the mobility of particles by tracking how far each particle moves from its original position. Formally, for a given particle $i$, the MSD at time $t$ is calculated as the average of the squared differences between its position $\vec r_i(t)$ at that time and its initial position $\vec r_i(0)$, represented as $\text{MSD}_i(t) = \langle |\vec r_i(t) - \vec r_i(0)|^2 \rangle$, so that the overall MSD is
-
-$$
-\text{MSD}(t) = \frac{1}{N} \sum_{i=1}^N \langle |\vec r_i(t) - \vec r_i(0)|^2 \rangle
-$$
-
-In MD simulations, the MSD can be computed by first recording the position of each particle at each timestep, then calculating the squared displacement for each particle relative to its starting position, and finally averaging this value over all particles. If the system is ergodic, as it is often the case, we can also average over different time origins to decrease the statistical error. This is done by averaging contributions of the type $|\vec r_i(t_0 + t) - \vec r_i(t_0)|^2$ for multiple values of $t_0$.
-
-```{figure} figures/msd.png
-:name: fig:msd
-:align: center
-:width: 550px
-
-The mean-squared displacement of a coarse-grained system (a tetravalent [patchy particle](https://en.wikipedia.org/wiki/Patchy_particles) model) computed at fixed density and varying ratio between the attraction strength $\epsilon$ (kept constant) and the thermal energy, $k_B T$. Taken from [](doi:10.1063/5.0209151).
-```
-
-The MSD provides essential information on diffusive behavior, as its time dependence can help distinguish between different diffusion regimes, such as ballistic ($\text{MSD}(t) \sim t^2$), brownian ($\text{MSD}(t) \sim t$), or subdiffusive (*e.g.* $\text{MSD}(t) \sim t^\alpha$, with $\alpha$ < 1), which are characteristic of different types of material and dynamical properties. [](#fig:msd) provides an example of a system that, depending on temperature, experience all these regimes.
-
-:::{warning}
-In order to correctly compute the MSD in simulations with periodic-boundary conditions, particles have to be allowed to seamlessly move across the box boundaries. However, for highly-diffusing systems, this means that the coordinates of particles can grow to very large values, which would decrease the overall numerical stability, since arithmetic operations are less accurate the larger the operands are. A common solution is to keep the particles in the central box by applying PBC, while at the same time keeping track of the number of times they cross each box boundary.
-:::
-
-### Root mean-squared deviation
-
-The root mean-squared deviation (RMSD) is a measure commonly used to assess the structural deviation of a molecule or a set of particles from a reference structure, typically the initial or an experimentally determined structure. It quantifies the average distance between corresponding atoms in two structures, giving insight into conformational changes over time. The RMSD is particularly useful in studying the stability and flexibility of molecular structures, such as proteins, over the course of a simulation.
-
-Formally, for a system with $N$ atoms, the RMSD at time $t$ relative to a reference structure is given by:
-
-$$
-\text{RMSD}(t) = \sqrt{\frac{1}{N} \sum_{i=1}^{N} |\vec r_i(t) - \vec r_i^{\text{ref}}|^2}
-$$ (eq:rmsd)
-
-where $\vec r_i^{\text{ref}}$ is the position of the $i$-th atom in the reference structure. To compute the RMSD in MD simulations, Eq. [](#eq:rmsd) is evaluated after the configuration at time $t$ is aligned with the reference structure (typically minimizing rotational and translational differences). Formally, this can be written as
-
-$$
-\text{RMSD}(t) = \sqrt{\frac{1}{N} \sum_{i=1}^{N} |\hat R \cdot \vec r_i(t) + \vec t - \vec r_i^{\text{ref}}|^2},
-$$ (eq:aligned_rmsd)
-
-where $\hat R$ and $\vec t$ are the rotation matrix and translation vector that minimise the resulting RMSD, respectively. The most common use of the RMSD is to plot it as a function of time to analyse the stability of the molecule: lower RMSD values indicate that the structure remains close to the reference, while higher values suggest significant conformational changes. It is rather common to only use a subset of atoms to compute the RMSD (*e.g.* to compare the structure of two polypeptides with different sequences, only backbone atoms are used).
-
-```{figure} figures/rmsd_amber.png
-:name: fig:rmsd_amber
-:align: center
-:width: 550px
-
-The RMSD of a Alanine dipeptide simulated with [Amber](https://ambermd.org/). Taken from [this Amber tutorial](https://ambermd.org/tutorials/basic/tutorial0/index.php).
-```
-
-[](#fig:rmsd_amber) shows the RMSD of a simulation of a small molecule (an Alanine dipeptide). In this example the small value of the RMSD throughout the trajectory shows that there is no significant conformational change in the positions of the atoms relative to the starting structure.
 
 ## Tricks of the trade
 
@@ -509,100 +300,7 @@ The time taken to run 10000 MD steps of LJ systems with $\rho \sigma^3 = 0.1$ an
 (sec:ewald)=
 ### Long-range interactions
 
-:::{tip}
-Most of the text of this part comes from @frenkel2023understanding, while some bits have been adapted from @schlick2010molecular.
-:::
-
-In molecular simulations, long-range interactions refer to forces that decay slowly with distance. The definition of "long-range" can be made unambiguous if we consider the general form of a pairwise interaction potential $V(r)$ between two particles separated by a distance $r$. The energy contribution of these interactions beyond a certain cut-off distance $r_c$ is given by the "tail" correction defined in Eq. [](#eq:U_tail). For a potential that decays as $1/r^\alpha$, the tail correction in 3D is, asymptotically,
-
-$$
-U_{\text{tail}} \sim \int_{r_c}^\infty \frac{r^2}{r^\alpha} \, dr = \int_{r_c}^\infty \frac{1}{r^{\alpha - 2}} \, dr \sim \left. \frac{1}{r^{\alpha - 3}}\right|_{r_c}^\infty
-$$
-
-which converges for any $r_c$ as long as $\alpha > 3$ (*e.g.* the Lennard-Jones potential, for which $\alpha = 6$)[^dipole_convergence]. By contrast, if $\alpha < 3$, the integral diverges, indicating that the tail of the interaction potential beyond $r_c$ contributes non-negligibly to the total energy of the system regardless of the value of $r_c$, making a direct cut-off inaccurate.
-
-I'll now quickly introduce the most popular methods used to handle long-range interactions, together with two techniques used to improve its efficiency. First, we start by considering a system consisting of $N$ charged particles in a box of volume $V = L^3$ and periodic boundary conditions. We assume that particles cannot overlap (*i.e.* that there is at least an additional short-range repulsion), and that the system is electrically neutral, *e.g.* that $\sum_i q_i = 0$. The total electrostatic energy of the system (in Gaussian units, which make the notation lighter) is
-
-$$
-U_\text{el} = \frac{1}{2} \sum_{i, j, \vec{n}}^{\prime} \frac{q_i q_j}{|\vec r_{ij} + \vec n L|},
-$$ (eq:U_el)
-
-where the prime on the summation indicates that the sum is over all periodic images $\vec n$ and over all particle pairs $(i, j)$, except $i = j$ if $\vec n = (0, 0, 0)$, *i.e.* particle $i$ interacts with all its periodic images but not with itself. Unfortunately, Eq. [](#eq:U_el) cannot be used to compute the electrostatic energy in a simulation because it contains a conditionally convergent sum.
-
-To improve the convergence of the expression for the electrostatic potential energy, we follow [](doi:10.1002/andp.19213690304) and rewrite the expression for the charge density. In equation [](#eq:U_el) the charge density is represented as a sum of $\delta$-functions. The contribution to the electrostatic potential due to these point charges decays as $1 / r$. Now consider what happens if we assume that every particle $i$ with charge $q_i$ is surrounded by a diffuse charge distribution of the opposite sign, such that the total charge of this cloud exactly cancels $q_i$ . In that case only the fraction of $q_i$ that is not screened contributes to the electrostatic potential due to particle $i$. At large distances, this fraction goes to $0$ in a way that depends on the functional form of the screening charge distribution, which we will take as Gaussian in the following.
-
-```{figure} figures/ewald.png
-:name: fig:ewald
-:align: center
-:width: 500px
-
-The elecrostatic effect due to point charges can be seen as a sum of screend charges, minus the smoothly varying screening background. Taken from @frenkel2023understanding.
-```
-
-The contribution to the electrostatic potential at a point $r$ due to a set of screened charges can be easily computed by direct summation, because the
-electrostatic potential due to a screened charge is a rapidly decaying function of $r$. However, we must correct for the fact that we have added a screening charge cloud to every particle. This is shown schematically in [](#fig:ewald). This compensating charge density varies smoothly in space (because the screening charge distribution is a smoothly varying function!). We now wish to compute the electrostatic energy at the site of ion $i$. Of course, we should exclude the electrostatic interaction of the ion with itself. We have three contributions to the electrostatic potential: first of all, the one due to the point charges $\{q_j\}$, secondly, the one due to the Gaussian screening charge clouds with charge $-\{q_j\}$ , and finally the one due to the compensating charge clouds with charge $\{q_j\}$. In order to exclude Coulomb self-interactions, we should not include  these three contributions with $j = i$ to the electrostatic potential at the position of ion $i$. However, it turns out that it is convenient to retain the contribution due to the compensating charge distribution and correct for the resulting spurious interaction afterwards. The reason we retain the compensating charge cloud for ion $i$ is that, if we do so, the compensating charge distribution is not only a smoothly varying function, but it is also periodic. Such a function can be represented by a (rapidly converging) Fourier series, and this turns out to be essential for the numerical implementation. Of course, in the end we should correct for the inclusion of a spurious "self" interaction between the ion and the compensating charge cloud.
-
-Considering screening Gaussians with width $(\sqrt{2}\alpha)^{-1}$, the splitting can be written as follows:
-
-$$
-\frac{1}{r_{ij}} = \frac{\text{erfc}(\alpha r_{ij})}{r_{ij}} + \frac{\text{erf}(\alpha r_{ij})}{r_{ij}},
-$$ (eq:ewald)
-
-where $\alpha$ is a parameter that control the width of the Gaussian distribution used to split the potential, and $\text{erfc}(x)$ and $\text{erf}(x)$ are the complementary error function and error function, respectively, and they come out from integrating the Gaussian screening function. In Eq. [](#eq:ewald), the first term decays quickly as $r_{ij}$ increases, so it is computed only for nearby particles within a cut-off $ r_c$. By contrast, the second term decays slowly in real space, but can be computed efficiently in Fourier space, using a sum over reciprocal lattice vectors $\vec{k}$, which can be again truncated beyond a cut-off wavevector $k_c$.
-
-The total electrostatic energy using Ewald summation is the sum of the real-space term, the reciprocal-space term, and the self-interaction correction:
-
-$$
-E_{\text{tot}} = E_{\text{real}} + E_{\text{rec}} + E_{\text{self}}.
-$$
-
-* The real-space contribution to the total energy, $E_{\text{real}}$ is given by:
-
-  $$
-  E_{\text{real}} = \sum_{i=1}^N \sum_{j < i}^N \frac{q_i q_j \, \text{erfc}(\alpha r_{ij})}{r_{ij}},
-  $$
-
-  where the sum is truncated at the cut-off distance $r_c$.
-
-* The reciprocal-space contribution $E_{\text{rec}}$ is computed using the Fourier transform of the charges and involves a sum over the reciprocal lattice vectors $\vec{k}$:
-
-  $$
-  E_{\text{rec}} = \frac{1}{2 V} \sum_{\vec{k} \neq 0} \frac{4 \pi}{k^2} \exp\left( -\frac{k^2}{4 \alpha^2} \right) \left| \sum_{j=1}^N q_j \exp(i \vec{k} \cdot \vec{r}_j) \right|^2,
-  $$ (eq:ewald_reciprocal)
-  
-  where the sum can be safely truncated at some cut-off wavevector $k_c$, since the exponential term ensures that the sum converges rapidly.
-
-* The self-interaction term, $E_{\text{self}}$, is:
-
-$$
-E_{\text{self}} = -\frac{\alpha}{\sqrt{\pi}} \sum_{i=1}^N q_i^2.
-$$
-
-Note that there are many subtleties that are linked to the boundary conditions that are applied to the system (even though the latter is infinite!). Have a look at @frenkel2023understanding and @schlick2010molecular (and references therein) for additional details.
-
-For fixed values of $k_c$ and $r_c$, the algorithmic time scales as $\mathcal{O}(N^2)$. However, this behaviour can be improved by realising that there are values of the cut-offs that minimise the error due to the truncations. Using these values, that depend on $N$, the complexity can be brought down to $\mathcal{O}(N^{3/2})$.
-
-A further scaling improvement can be obtained by using the so-called Particle Mesh Ewald method ([](doi:10.1063/1.464397)). In the PME method, the basic idea is to use Poisson's equation to compute the potential. Indeed, $\nabla^2 V(\vec r) = -\frac{\rho(\vec r)}{\epsilon_0}$[^SI_vs_gaussian] can be easily solved in Fourier space, where it takes the form
-
-$$
-k^2 \tilde \phi(\vec k) = \frac{\tilde \rho(\vec k)}{\epsilon_0},
-$$ (eq:poisson_fourier)
-
-[^SI_vs_gaussian]: This time we use SI rather than Gaussian units.
-
-where $\tilde A(\vec k)$ is the Fourier transform of $A(\vec r)$. Leveraging Eq. [](#eq:poisson_fourier), in the PME method the reciprocal space contribution to electrostatic interactions is computed through the following series of steps that involve transforming particle charges into a charge density on a grid, applying Fourier transforms, and then transforming back to obtain the forces and energies:
-
-1. Assign each particle's charge to a regular 3D grid that spans the simulation box. This is achieved through an interpolation scheme, where each particle's charge is "spread" over multiple neighboring grid points. The most common method is B-spline interpolation (see [](doi:10.1063/1.470117) for details).
-2. Once the charges are mapped onto the grid, the Fourier transform of the grid-based charge density is computed. This is done by using the Fast Fourier Transform (FFT), an efficient algorithm for performing discrete Fourier transforms, with a computational complexity of $\mathcal{O}(N \log N)$.
-3. In Fourier space, the electrostatic potential for each grid point at wave vector is computed by first applying the Ewald screening function (*i.e.* Eq. [](#eq:ewald_reciprocal)) to obtain the charge density, and then solving the Poisson's equation.
-4. Once the reciprocal-space potential has been calculated, an inverse Fourier transform is applied to convert the potential back to real space on the grid, yielding the electrostatic potential on each grid point in the simulation box.
-5. The final step is to interpolate the grid-based potential back to the positions of the actual particles, which allows the forces and energies to be computed for each particle based on the smoothed potential field. This is essentially the reverse of the initial charge assignment process, with each particle's force interpolated from the neighboring grid points.
-
-If the cut-off of the real-space contribution is chosen so that $E_\text{real}$ can be computed in $\mathcal{O}(N)$, the overall complexity of the PME method is $\mathcal{O}(N \log N)$, which is **much** better than $\mathcal{O}(N^{3/2})$. The method has some constant overhead that makes it slower than the original Ewald sums only for small systems, which is why PME is the *de-facto* standard of biomolecular simulations.
-
-Note that it is possible to achieve linear scaling ($\mathcal{O}(N)$) using sophisticated techniques such as the Fast Multipole Method (see *e.g.* [](doi:10.1016/0021-9991(87)90140-9), but those are rather difficult to implement, and not widely used yet.
-
-[^dipole_convergence]: Note that if $\alpha = 3$ (*e.g.* a dipole-dipole interaction), the tail correction is $U_\text{tail} \sim [\log r]_{r_c}^\infty$, which diverges.
+In molecular simulations, long-range interactions refer to forces that decay slowly with distance. As for the LJ potential, let's just assume that **electrostatic interactions** are long-range. Here, the take-home message should be that electrostatic contrinutions cannot be simply truncated in MD. The mathematical formalism is unnecessary and, to be honest, quite unpleasant. a very common methods for handling electrostatic interactions is based on **Ewald sums**.
 
 # Other ensembles
 
@@ -1145,3 +843,4 @@ On newer versions, Gromacs will spit out a warning if you use the Berendsen ther
 ```
 
 [^topol_file]: in Gromacs lingo, a topology file contains the details of the force field
+
